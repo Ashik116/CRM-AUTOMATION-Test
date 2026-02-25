@@ -1,0 +1,37 @@
+{
+  "name": "crm-automation-test",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "playwright test",
+    "test:headless": "playwright test --headed=false",
+    "test:ui": "playwright test --ui",
+    "test:debug": "playwright test --debug",
+    "test:chromium": "playwright test --project=chromium",
+    "test:firefox": "playwright test --project=firefox",
+    "test:webkit": "playwright test --project=webkit",
+    "test:login": "playwright test --grep \"login\"",
+    "test:offer": "playwright test --grep \"offer\"",
+    "test:kanban": "playwright test --grep \"Kanban\"",
+    "test:kanban-tasks": "playwright test testes/kanban-tasks.spec.ts",
+    "test:100-tasks": "playwright test testes/kanban-tasks.spec.ts --project=chromium",
+    "test:drag-drop": "playwright test testes/kanban-drag-drop.spec.ts --headed --project=chromium",
+    "test:drag-all": "playwright test testes/kanban-drag-drop.spec.ts --headed --project=chromium --grep \"ALL tasks\"",
+    "test:drag-debug": "playwright test testes/kanban-drag-drop.spec.ts --headed --project=chromium --grep \"DEBUG\"",
+    "test:bulk-tasks": "playwright test testes/kanban-bulk-tasks.spec.ts --headed --project=chromium",
+    "test:leads-responsive": "playwright test testes/leads-responsive-columns.spec.ts --headed --project=chromium",
+    "test:report": "playwright show-report",
+    "codegen": "playwright codegen http://18.156.171.230/",
+    "clean": "rm -rf test-results playwright-report",
+    "test:clean": "npm run clean && npm test"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "@playwright/test": "^1.58.2",
+    "@types/node": "^25.2.3"
+  }
+}
