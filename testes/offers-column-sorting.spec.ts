@@ -30,31 +30,30 @@ const LOGIN_CREDENTIALS = {
 
 /** Sortable column labels as they appear in the Offers table (from UI). */
 const SORTABLE_COLUMNS = [
-  'AGENT',
-  'PROJECT',
-  'STATUS',
-  'LEAD ID',
   'LEAD',
+  'PROJECT',
+  'LEAD ID',
   'LEAD EMAIL',
-  'CALL',
   'PHONE',
   'BANK',
-  'DLN',
+  'B.N',
   'AMOUNT',
   'RATE',
-  'SCORE',
+  'MON',
+  'BON',
   'SOURCE',
-  'OFFER ID',
-  'CONTACT',
-  'VALUE',
-  'CREATED AT',
-  'UPDATED AT',
-  'ORG',
+  'OFFER STATUS',
   'TYPE',
-  'ASSIGNED',
-  'TITLE',
-  'SEND',
+  'UPDATES',
+  'CREATED',
+  'O/L',
+  'CALLS',
   'OFFER',
+  'PDF',
+  'AGENT',
+  'TITLE',
+  'EDIT',
+  'SEND',
 ];
 
 /**
@@ -110,6 +109,33 @@ async function expectTableStillValid(page: import('@playwright/test').Page) {
   await expect(rows.first()).toBeVisible({ timeout: 5000 });
 }
 
+/**
+ * Returns true if the given column (by header locator) has no non-empty data in tbody cells.
+ */
+async function columnHasNoData(
+  page: import('@playwright/test').Page,
+  headerLocator: ReturnType<typeof getColumnSortLocator>,
+): Promise<boolean> {
+  const colIndex = await headerLocator.evaluate((el) => {
+    const thead = (el as HTMLElement).closest('table')?.querySelector('thead');
+    if (!thead) return -1;
+    const ths = Array.from(thead.querySelectorAll('th'));
+    const idx = ths.findIndex((h) => h === el);
+    return idx < 0 ? -1 : idx + 1; // 1-based for nth-child
+  });
+  if (colIndex <= 0) return false;
+
+  const table = page.locator('table').first();
+  const cells = table.locator(`tbody tr td:nth-child(${colIndex})`);
+  const count = await cells.count();
+  if (count === 0) return true;
+
+  const allEmpty = await cells.evaluateAll((nodes) =>
+    nodes.every((td) => !td.textContent?.trim()),
+  );
+  return allEmpty;
+}
+
 test.describe('Offers Column Sorting', () => {
   test.use({ viewport: BIG_SCREEN_VIEWPORT });
 
@@ -147,6 +173,14 @@ test.describe('Offers Column Sorting', () => {
       await page.waitForLoadState('networkidle');
       await page.waitForTimeout(800);
       await expectTableStillValid(page);
+
+      const noData = await columnHasNoData(page, sortLocator);
+      if (noData) {
+        test.info().annotations.push({
+          type: 'column-no-data',
+          description: `Column "${columnName}" shows no data (all cells empty)`,
+        });
+      }
 
       await scrollColumnIntoViewAndClick(page, sortLocator);
       await page.waitForLoadState('networkidle');
